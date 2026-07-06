@@ -5,8 +5,7 @@
 ## 职责
 
 提供 FishAI 聊天界面、文档页（`/docs`）、主题切换。
-**不包含任何后端代码**（无 API Routes、无 Prisma、无数据库）。
-后端在 [`fishai-server`](https://github.com/FishLab-ai/fishai-server)。
+后端在 [`fishai-server`](https://github.com/FishLab-ai/fishai-server)（已将原 fishai-ai 逻辑用 Rust 重写，[旧仓库已归档](https://github.com/FishLab-ai/fishai-ai)）。
 
 ## 技术栈
 

@@ -41,7 +41,6 @@
   "exclude": [
     "node_modules",
     "fishai-server",
-    "fishai-ai",
     "fishai-train",
     "fishai-weights",
     "skills",
