@@ -56,6 +56,7 @@ tool-results/
 
 # Separate repos (each has its own GitHub repo)
 fishai-engine/
+fishai-llm/
 fishai-server/
 fishai-weights/
 fishai-train/
