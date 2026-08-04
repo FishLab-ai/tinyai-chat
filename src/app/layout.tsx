@@ -23,15 +23,15 @@ const notoSansSC = Noto_Sans_SC({
 
 export const metadata: Metadata = {
   title: "FishAI - FishLab-ai AI Assistant",
-  description: "FishAI — FishLab-ai self-developed AI assistant, Rust inference engine, 4-bit quantized, lightweight and smart",
-  keywords: ["FishAI", "FishLab-ai", "Rust", "GPT", "4-bit", "AI", "self-developed"],
+  description: "FishAI — AI chat assistant with a custom Rust inference engine",
+  keywords: ["FishAI", "FishLab-ai", "Rust", "LLM", "GGUF", "AI", "chat"],
   authors: [{ name: "FishLab-ai" }],
   icons: {
     icon: "/logo.svg",
   },
   openGraph: {
     title: "FishAI - FishLab-ai AI Assistant",
-    description: "Rust Engine + 4-bit Quantized, No Git LFS Required",
+    description: "FishAI — AI chat assistant with a custom Rust inference engine",
     url: "https://github.com/FishLab-ai",
     siteName: "FishAI",
     type: "website",
@@ -39,7 +39,7 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary_large_image",
     title: "FishAI - FishLab-ai AI Assistant",
-    description: "Rust Engine + 4-bit Quantized, No Git LFS Required",
+    description: "FishAI — AI chat assistant with a custom Rust inference engine",
   },
 };
 

@@ -1,8 +1,8 @@
 const zhCN = {
   app: {
-    title: 'FishAI - FishLab-ai 自研 AI 助手',
-    description: 'FishAI — FishLab-ai 自研 AI 助手，Rust 推理引擎，4-bit 量化，轻量而聪明',
-    subtitle: 'FishLab-ai 自研 AI 助手',
+    title: 'FishAI - FishLab-ai AI 助手',
+    description: 'FishAI — FishLab-ai AI 助手，Rust 推理引擎，支持 GGUF 量化模型',
+    subtitle: 'FishLab-ai AI 助手',
     footer: 'FishLab-ai · v0.0.1 Alpha',
   },
   common: {
@@ -196,7 +196,7 @@ const zhCN = {
       title: '快速开始',
       intro: '欢迎使用 FishAI 文档。本章节将引导你从零开始部署和使用 FishAI。',
       whatIsTitle: '什么是 FishAI？',
-      whatIsContent: 'FishAI 是 FishLab-ai 团队自研的 AI 助手，推理引擎使用 Rust 从零编写，采用 LLaMA-style Transformer 架构，经过深度优化和 4-bit 量化后模型体积仅约 12MB。尽管体积小巧，FishAI 在推理能力上表现优异，支持中文和英文问答、代码生成、文章写作等多种任务。整个 Web 应用基于 Next.js 16 构建，前端使用 TypeScript + Tailwind CSS 4 + Zustand 状态管理，后端使用 Prisma + SQLite 存储对话和用户数据，提供完整的聊天、深度思考、联网搜索等功能。',
+      whatIsContent: 'FishAI 是 FishLab-ai 团队开发的 AI 助手，推理引擎使用 Rust 编写的，采用 LLaMA-style Transformer 架构，支持加载量化模型。FishAI 支持中文和英文问答、代码生成、文章写作等多种任务。整个 Web 应用基于 Next.js 16 构建，前端使用 TypeScript + Tailwind CSS 4 + Zustand 状态管理，后端使用 Prisma + SQLite 存储对话和用户数据，提供完整的聊天、深度思考、联网搜索等功能。',
       techStackTitle: '技术栈概览',
       techStackItems: {
         engine: '推理引擎',
@@ -257,7 +257,7 @@ const zhCN = {
     },
     archTransformer: {
       title: 'Transformer 架构',
-      intro: 'FishAI 采用 LLaMA 风格的 Transformer 架构，经过深度优化以在极小体积下实现出色性能。相比原始 Transformer，LLaMA 架构在多个关键组件上进行了改进，使得模型在参数量大幅缩减的情况下依然保持良好的推理和生成能力。',
+      intro: 'FishAI 采用 LLaMA 风格的 Transformer 架构。相比原始 Transformer，LLaMA 架构在多个关键组件上进行了改进，使得模型在参数量较小的情况下依然保持良好的推理和生成能力。',
       overallTitle: '整体架构',
       overallContent: 'FishAI 的模型由以下核心组件构成：输入嵌入层（Embedding）、多层 Transformer Block、以及输出投影层。每个 Transformer Block 包含一个自注意力子层和一个前馈网络（FFN）子层，两个子层均使用 RMSNorm 进行归一化。输出投影层与输入嵌入层共享参数（Weight Tying），这是减少模型体积的关键设计之一。整体数据流为：Token IDs → Embedding → N × TransformerBlock → RMSNorm → Linear(Weight Tying) → Logits。',
       ropeTitle: 'RoPE 旋转位置编码',
@@ -271,37 +271,14 @@ const zhCN = {
     },
     archLongContext: {
       title: '超长上下文',
-      intro: 'FishAI 支持高达 16M (16,777,216) Token 的上下文窗口。这不是简单的参数调大，而是通过三项自研技术从架构层面解决了超长上下文的内存和精度难题。虽然在纯推理"聪明程度"上可能不及更大的模型，但 16M 上下文意味着你可以塞进整本小说、完整代码仓库、长篇论文——信息量碾压一切短上下文模型。',
+      intro: 'FishAI 支持模型配置的上下文长度，使用标准 RoPE 位置编码。实际支持的上下文长度取决于模型的训练配置和可用内存。',
       stats: {
         contextLength: '上下文长度',
         modelSize: '模型体积',
         ratio: '上下文/体积比',
       },
-      fishRingTitle: 'Fish-Ring 环形注意力',
-      fishRingSource: '核心灵感来源：DeepSeek Ring Attention + FishLab-ai 自研改进',
-      fishRingContent: 'Ring Attention 最初由 DeepSeek 团队提出，核心思想是将超长序列切分成多个块（chunk），分配到不同的计算单元上环形传递。每个计算单元只缓存当前块对应的 Key-Value 对，计算完自己的块后将 KV 传递给下一个单元，同时接收上一个单元传来的 KV。这样一来，无论序列多长，每个单元的内存占用只跟块大小有关，实现了线性内存增长。',
-      fishRingImprovement1Title: '改进一：自适应块大小调度 (Adaptive Chunk Scheduling)',
-      fishRingImprovement1Content: 'DeepSeek 的原始 Ring Attention 使用固定块大小，但不同文本片段的信息密度差异巨大——一段代码可能每个 Token 都很重要，而一段闲聊大部分是冗余的。Fish-Ring 引入了自适应块大小调度器：在分块前先对序列做一次轻量级的复杂度评估（基于局部熵和 Token 重复率），信息密度高的区域用小块（保留更多 KV 细节），密度低的区域用大块（节省内存和通信）。这使得在相同内存预算下，Fish-Ring 能比固定块大小的 Ring Attention 保留更多有效信息，显著提升长上下文场景下的回答质量。',
-      fishRingImprovement2Title: '改进二：重叠通信计算 (Overlapped Communication)',
-      fishRingImprovement2Content: '原始 Ring Attention 在传递 KV 块时存在通信等待——当前块计算完才能传给下一个单元。Fish-Ring 借鉴了 GPU 流式执行的思想，在计算当前块的同时异步预取下一个块的 KV。通过双缓冲（Double Buffering）机制，计算和通信可以重叠进行，使得跨块通信的等待时间几乎被完全隐藏。在多卡部署场景下，这项优化可带来 30-50% 的端到端推理加速。',
-      fishScrollTitle: 'Fish-Scroll 滚动上下文压缩',
-      fishScrollSource: 'FishLab-ai 原创技术——让 16M 上下文始终保持高信噪比',
-      fishScrollContent: '即使有了 Ring Attention 解决内存问题，16M Token 的上下文仍然面临一个根本挑战：不是所有信息都同等重要。一个 16M 的对话中，可能有 15M 是无关紧要的寒暄和重复，真正有价值的只有 1M。如果模型需要等量关注所有 Token，长上下文反而会拉低回答质量（即所谓的"Lost in the Middle"问题）。Fish-Scroll 就是为了解决这一问题而设计的。',
-      fishScrollSteps: {
-        step1Title: '信息密度评估',
-        step1Desc: '对每个对话轮次计算信息密度分数。代码块、数学公式、关键结论的密度高；寒暄、重复提问、已回答问题的密度低。密度评估基于 Token 重复率、语法复杂度和语义嵌入距离三个指标。',
-        step2Title: '自适应压缩',
-        step2Desc: '低密度轮次被压缩为简短摘要（可能从 1000 Token 压缩到 50 Token），高密度轮次原样保留。压缩比例不是固定的，而是根据密度分数连续调整——密度越高压缩越少，密度越低压缩越狠。',
-        step3Title: '滚动窗口',
-        step3Desc: '最近 N 轮对话始终完整保留（不压缩），超出窗口的早期对话按密度压缩。窗口大小根据当前上下文利用率动态调整，确保总能给新对话留出空间。',
-        step4Title: '召回机制',
-        step4Desc: '当用户提到早期对话中的关键信息时，Fish-Scroll 可以从压缩摘要中识别并还原相关上下文。这意味着即使对话被压缩了，关键信息仍然可以按需取回。',
-      },
-      ropeScalingTitle: 'Dynamic RoPE Scaling 动态缩放',
-      ropeScalingSource: '基于 NTK-aware 插值，让 RoPE 无损外推到 16M',
-      ropeScalingContent: 'RoPE 旋转位置编码在训练时有一个固定的最大序列长度。如果推理时的序列长度超过训练长度，位置编码的旋转角度会溢出，导致注意力计算崩溃——模型会"不知道该看哪里"。传统的解决方案是线性缩放（直接除以缩放因子），但这会让近距离 Token 的位置区分度下降，导致模型在短序列上也变笨。FishAI 采用 Dynamic RoPE Scaling，灵感来自 NTK-aware 插值，但做了重要改进。',
-      ropeScalingResult: '这意味着：当你的对话很短时，模型的表现和训练时完全一样，没有任何精度损失；当对话逐渐变长时，缩放因子才会平滑增大，确保位置编码始终在有效范围内。这是 FishAI 能够在 16M 上下文上保持可用质量的关键技术之一。',
-      synergyTitle: '三大技术如何协同',
+      ropeScalingTitle: 'RoPE 位置编码',
+      ropeScalingContent: 'FishAI 使用标准 RoPE 旋转位置编码（Rotary Position Embedding, RoPE），将位置信息编码到 Query 和 Key 向量中，使注意力分数天然包含相对位置信息。实际支持的上下文长度取决于模型的训练配置。',
       useCases: {
         longDoc: '长文档分析',
         longDocDesc: '一次性塞进整本 PDF/论文/报告，模型可以跨章节引用和对比，无需反复切分和总结。',
@@ -319,15 +296,15 @@ const zhCN = {
       mhaToGqaTitle: '从 MHA 到 GQA',
       mhaToGqaContent: '标准多头注意力（Multi-Head Attention, MHA）中，每个注意力头都有独立的 Query、Key 和 Value。这意味着在推理时需要为每个头缓存 KV 对，导致 KV Cache 占用大量显存。多查询注意力（Multi-Query Attention, MQA）让所有 Query 头共享一组 Key 和 Value，大幅减少缓存，但可能损失质量。GQA 是两者之间的折中方案：将 Query 头分成若干组，同组内的 Query 头共享一组 Key 和 Value。FishAI 使用 GQA 既保持了接近 MHA 的模型质量，又获得了接近 MQA 的推理加速效果，尤其在小模型上这种平衡至关重要。',
       kvCacheTitle: 'KV Cache 优化',
-      kvCacheContent: '在自回归生成过程中，每生成一个新 Token 都需要计算当前 Token 对之前所有 Token 的注意力。KV Cache 将之前计算过的 Key 和 Value 缓存起来，避免重复计算。对于 FishAI 这样的量化模型，KV Cache 同样可以量化存储，进一步降低内存占用。在 4-bit 量化模型中，KV Cache 通常使用 FP16 或 INT8 精度，以在缓存大小和注意力精度之间取得平衡。FishAI 的 Rust 推理引擎针对缓存管理进行了优化，包括预分配缓存空间和高效的重计算策略。',
+      kvCacheContent: '在自回归生成过程中，每生成一个新 Token 都需要计算当前 Token 对之前所有 Token 的注意力。KV Cache 将之前计算过的 Key 和 Value 缓存起来，避免重复计算。FishAI 的 KV Cache 使用 f32 存储，确保注意力计算的精度。FishAI 的 Rust 推理引擎针对缓存管理进行了优化，包括预分配缓存空间和高效的重计算策略。',
       causalMaskTitle: '因果掩码与上下文长度',
       causalMaskContent: 'FishAI 使用因果掩码（Causal Mask）确保每个位置只能关注自身及之前的位置，这是自回归语言模型的基本约束。得益于 RoPE 的长度外推特性，FishAI 在训练时可以使用较短的上下文窗口，而在推理时支持更长的上下文。实际支持的上下文长度取决于模型的训练配置和可用显存，量化后的模型由于内存占用更小，通常可以处理更长的序列。',
     },
     archQuantization: {
       title: '量化策略',
-      intro: 'FishAI 采用混合精度量化策略，在模型体积和推理精度之间实现最优平衡。量化后模型仅约 12MB，可在资源受限的环境中高效运行。',
-      mixedPrecisionTitle: '混合精度方案',
-      mixedPrecisionContent: '不同层对精度的敏感度不同。FishAI 根据各层的特性采用差异化的量化精度：嵌入层（Embedding）和归一化层（RMSNorm）保持 FP16 精度，因为这些层的参数量小但对精度高度敏感；注意力层的 QKV 投影使用 INT8 量化，平衡精度和速度；前馈网络（FFN）的权重矩阵使用 INT4 量化，因为 FFN 占据了模型的大部分参数，INT4 量化带来的体积缩减最为显著。这种分层量化策略确保了关键计算环节的精度，同时最大化压缩比。',
+      intro: 'FishAI 支持加载量化模型，使用 GGUF 格式存储。',
+      mixedPrecisionTitle: '量化精度',
+      mixedPrecisionContent: 'FishAI 加载预量化的 GGUF 模型，量化精度在模型文件中定义。GGUF 格式支持多种量化方案，包括 Q4_0、Q8_0 等常见量化级别。',
       layerLabels: {
         embedNorm: 'Embed / Norm',
         attentionQkv: 'Attention QKV',
@@ -339,9 +316,9 @@ const zhCN = {
         int4: '参数量大，4-bit 压缩效果最显著',
       },
       ggufTitle: 'GGUF 格式',
-      ggufContent: 'FishAI 的量化模型以 GGUF（GPT-Generated Unified Format）格式存储。GGUF 是 llama.cpp 生态系统的标准模型格式，支持在单文件中存储模型权重、元数据和张量信息。GGUF 格式的优势在于：加载速度快（mmap 直接映射到内存）、跨平台兼容（支持 CPU、GPU、Metal、Vulkan 等后端）、以及灵活的量化选项。FishAI 的 Rust 推理引擎使用 candle-llama 库加载 GGUF 格式模型，充分利用 SIMD 指令集加速矩阵运算。',
+      ggufContent: 'FishAI 的量化模型以 GGUF（GPT-Generated Unified Format）格式存储。GGUF 是 llama.cpp 生态系统的标准模型格式，支持在单文件中存储模型权重、元数据和张量信息。GGUF 格式的优势在于：加载速度快（mmap 直接映射到内存）、跨平台兼容（支持 CPU、GPU、Metal、Vulkan 等后端）、以及灵活的量化选项。FishAI 的 Rust 推理引擎使用自定义引擎加载 GGUF 格式模型，充分利用 SIMD 指令集加速矩阵运算。',
       simdTitle: 'SIMD 加速',
-      simdContent: 'FishAI 的 Rust 推理引擎针对 x86_64 和 ARM 架构进行了 SIMD（Single Instruction Multiple Data）优化。在 x86_64 平台上使用 AVX2/AVX-512 指令集，在 ARM 平台上使用 NEON 指令集，一次指令可同时处理多个数据元素。在量化推理中，SIMD 加速主要体现在两个方面：一是 INT4/INT8 权重的高效反量化（将低精度权重恢复为 FP16 进行计算），二是矩阵乘法的向量化运算。实际测试中，SIMD 优化可带来 2-4 倍的推理加速，使得 12MB 的小模型在普通 CPU 上也能实现流畅的对话体验。',
+      simdContent: 'FishAI 的 Rust 推理引擎针对 x86_64 和 ARM 架构进行了 SIMD（Single Instruction Multiple Data）优化。在 x86_64 平台上使用 AVX2/AVX-512 指令集，在 ARM 平台上使用 NEON 指令集，一次指令可同时处理多个数据元素。在量化推理中，SIMD 加速主要体现在两个方面：一是 INT4/INT8 权重的高效反量化（将低精度权重恢复为 FP16 进行计算），二是矩阵乘法的向量化运算。SIMD 优化计划中。',
     },
     deployment: {
       title: '部署指南',
@@ -385,7 +362,7 @@ const zhCN = {
     },
     usageThinking: {
       title: '深度思考',
-      intro: '深度思考模式让 FishAI 在回答前先进行内部推理，提升回答的逻辑性和准确性。',
+      intro: '深度思考模式（开发中）让 FishAI 在回答前先进行内部推理，提升回答的逻辑性和准确性。',
       howToUseTitle: '如何使用',
       howToUseContent: '在聊天输入区点击「深度思考」开关即可开启。开启后发送消息，FishAI 会先在后台进行深度推理，思考过程会实时展开显示在回答上方，帮助你理解 AI 的推理路径。回答完成后，思考内容会自动折叠为一个可展开的区域，点击即可查看完整的思考过程。深度思考特别适合数学推理、逻辑分析、代码调试等需要多步推理的场景。',
       techPrincipleTitle: '技术原理',
@@ -403,7 +380,7 @@ const zhCN = {
     },
     usageSearch: {
       title: '联网搜索',
-      intro: '联网搜索让 FishAI 在回答前先检索相关信息，确保回答基于最新的网络数据。',
+      intro: '联网搜索（开发中）让 FishAI 在回答前先检索相关信息，确保回答基于最新的网络数据。',
       howToUseTitle: '如何使用',
       howToUseContent: '在聊天输入区点击「联网搜索」开关即可开启。开启后发送消息，FishAI 会先根据你的问题搜索相关网页信息，搜索结果会以可折叠区域实时显示在回答上方。你可以看到搜索到了什么内容，确保回答是基于最新的真实信息。搜索完成后，FishAI 会结合搜索结果生成更准确的回答。联网搜索特别适合查询最新新闻、技术趋势、实时数据等需要最新信息的场景。',
       techPrincipleTitle: '技术原理',
@@ -417,7 +394,7 @@ const zhCN = {
       questions: [
         {
           q: 'FishAI 是什么？',
-          a: 'FishAI 是 FishLab-ai 团队自研的 AI 助手，推理引擎用 Rust 从零编写，采用 LLaMA-style Transformer 架构。经过深度优化和 4-bit 混合精度量化，模型体积仅约 12MB，却能在各种任务中表现出色。Web 应用基于 Next.js 16 构建，提供完整的聊天、深度思考和联网搜索功能。',
+          a: 'FishAI 是 FishLab-ai 团队开发的 AI 助手，推理引擎使用 Rust 编写的，采用 LLaMA-style Transformer 架构。支持加载 GGUF 量化模型。Web 应用基于 Next.js 16 构建，提供完整的聊天、深度思考和联网搜索功能。',
         },
         {
           q: '为什么叫 FishAI？',
