@@ -1,6 +1,6 @@
 'use client';
 
-import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react';
 import zhCN, { type Translations } from './locales/zh-CN';
 import enUS from './locales/en-US';
 import zhTW from './locales/zh-TW';
@@ -46,10 +46,30 @@ interface I18nContextValue {
 const I18nContext = createContext<I18nContextValue | undefined>(undefined);
 
 export function I18nProvider({ children }: { children: React.ReactNode }) {
-  const [locale, setLocaleState] = useState<Locale>(getInitialLocale);
+  // Use ref to avoid hydration mismatch — detect locale once on mount,
+  // then apply via ref + state update that only triggers one render.
+  const [locale, setLocaleState] = useState<Locale>('zh-CN');
+  const initializedRef = useRef(false);
 
-  // Persist locale to localStorage on mount
+  // Detect locale on mount to avoid hydration mismatch
   useEffect(() => {
+    if (initializedRef.current) {return;}
+    initializedRef.current = true;
+    const detected = getInitialLocale();
+    // Batch both state updates into a single re-render
+    React.startTransition(() => {
+      setLocaleState(detected);
+    });
+    try {
+      localStorage.setItem(STORAGE_KEY, detected);
+    } catch {
+      // ignore
+    }
+  }, []);
+
+  // Persist locale to localStorage on change
+  useEffect(() => {
+    if (!initializedRef.current) {return;}
     try {
       localStorage.setItem(STORAGE_KEY, locale);
     } catch {

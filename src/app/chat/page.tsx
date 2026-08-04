@@ -161,7 +161,7 @@ function LoginReminderBanner({ onLogin, t }: { onLogin: () => void; t: Translati
     return () => clearTimeout(timer);
   }, []);
 
-  if (!visible) return null;
+  if (!visible) {return null;}
 
   return (
     <div
@@ -203,14 +203,14 @@ function readSSEStream(reader: ReadableStreamDefaultReader<Uint8Array>, controll
 
 function useSendCallback({ streaming, user, currentConversationId, deepThinking, webSearch, memoryMode,
   addMessage, updateMessage, setCurrentConversationId, refreshConversations,
-  setInput, setStreaming, setActiveDeepThinking, scrollToBottom, startTypewriter,
+  setInput, setStreaming, setActiveDeepThinking, scrollToBottom, startTypewriter, stopTypewriter,
   sendingRef, abortRef, isNearBottomRef, bufferRef, thinkingRef, searchResultsRef, t }: {
   streaming: boolean; user: UserInfo | null; currentConversationId: string | null;
   deepThinking: boolean; webSearch: boolean; memoryMode: string;
   addMessage: (m: ChatMessage) => void; updateMessage: (id: string, u: Partial<ChatMessage>) => void;
   setCurrentConversationId: (id: string) => void; refreshConversations: () => void;
   setInput: (v: string) => void; setStreaming: (v: boolean) => void; setActiveDeepThinking: (v: boolean) => void;
-  scrollToBottom: (smooth?: boolean) => void; startTypewriter: (aid: string) => void;
+  scrollToBottom: (smooth?: boolean) => void; startTypewriter: (aid: string) => void; stopTypewriter: () => void;
   sendingRef: React.MutableRefObject<boolean>; abortRef: React.MutableRefObject<AbortController | null>;
   isNearBottomRef: React.MutableRefObject<boolean>; bufferRef: React.MutableRefObject<string>;
   thinkingRef: React.MutableRefObject<string>; searchResultsRef: React.MutableRefObject<string>;
@@ -253,9 +253,15 @@ function useSendCallback({ streaming, user, currentConversationId, deepThinking,
       handleStreamError(err, aid, updateMessage, bufferRef, thinkingRef, t);
     } finally {
       if (timeoutId) {clearTimeout(timeoutId);}
+      stopTypewriter();
+      setStreaming(false);
+      sendingRef.current = false;
+      abortRef.current = null;
     }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [streaming, scrollToBottom, startTypewriter, addMessage, updateMessage, currentConversationId, setCurrentConversationId, refreshConversations, user, deepThinking, webSearch, memoryMode, setStreaming, setInput, setActiveDeepThinking, t]);
+  // Refs are stable by design — intentionally omitting from deps to avoid unnecessary re-renders
+  /* eslint-disable react-hooks/exhaustive-deps */
+  }, [streaming, scrollToBottom, startTypewriter, stopTypewriter, addMessage, updateMessage, currentConversationId, setCurrentConversationId, refreshConversations, user, deepThinking, webSearch, memoryMode, setStreaming, setInput, setActiveDeepThinking, t]);
+  /* eslint-enable react-hooks/exhaustive-deps */
 }
 
 function useChatActions({ user, currentConversationId, setCurrentConversationId, setConversations, messages, setMessages,
@@ -330,7 +336,7 @@ function useChatActions({ user, currentConversationId, setCurrentConversationId,
   const send = useSendCallback({
     streaming, user, currentConversationId, deepThinking, webSearch, memoryMode,
     addMessage, updateMessage, setCurrentConversationId, refreshConversations,
-    setInput, setStreaming, setActiveDeepThinking, scrollToBottom, startTypewriter,
+    setInput, setStreaming, setActiveDeepThinking, scrollToBottom, startTypewriter, stopTypewriter,
     sendingRef, abortRef, isNearBottomRef, bufferRef, thinkingRef, searchResultsRef, t,
   });
 
